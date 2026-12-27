@@ -1,6 +1,6 @@
 # featurelab: design document
 
-> Updated 24 Dec 2026. `design.pdf` is the same document.
+> Updated 24 Dec 2026.
 
 ## Summary
 
