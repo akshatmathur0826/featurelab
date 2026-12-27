@@ -1,0 +1,42 @@
+# dunnhumby "The Complete Journey": real grocery data, 2,500 households over ~2 years.
+# Prepare the tables first: python scripts/prepare_dunnhumby.py
+# Dates are made up (day 1 = 2020-01-01); only the gaps between them are real.
+# Written by hand, the way the framing agent would.
+name: stop_shopping
+goal: >
+  Marketing can send a win-back offer to 150 households each month.
+  Pick the households most likely to stop shopping in the next 60 days.
+prediction: Will a household that shopped recently make no purchase in the next 60 days?
+
+entity: household_key
+
+tables:
+  transactions: {path: ../data/transactions.parquet, time_column: date}
+  campaigns: {path: ../data/campaigns.parquet, time_column: start_date}
+  coupon_redemptions: {path: ../data/coupon_redemptions.parquet, time_column: date}
+  households: {path: ../data/households.parquet}     # demographics, only 801 of 2,500 households
+  products: {path: ../data/products.parquet}
+
+answers:                       # built by make_answers.py
+  kind: yes_no
+  target: stopped
+  case: a household that shopped in the last 90 days, on the 1st of a month
+  case_id: [household_key]
+
+periods:
+  compare_from: 2021-04-01     # learn before this, compare features on Apr - Aug 2021
+  final_test_from: 2021-09-01  # final test: Sep - Oct 2021
+
+# Columns of the undated tables: demographics don't change within the two years, so they are used as they are.
+use_columns:
+  households: [classification_1, classification_2, classification_3, homeowner_desc,
+               classification_4, classification_5, kid_category_desc]
+hidden_columns: []
+
+hints: []
+
+loop:
+  rounds: 6
+  features_per_round: 5
+
+ai: {provider: gemini, model: gemini-3.8-flash}   # or {provider: claude, model: claude-opus-5-6}

@@ -1,0 +1,46 @@
+# brief.yaml: the settings for ONE business question.
+#
+# You don't need to write this by hand. featurelab writes it from your idea or documents:
+#   featurelab run projects/<question> "Who will stop shopping in the next 60 days?" --data <folder of tables>
+#   featurelab run projects/<question> --docs <folder of documents> --data <folder of tables>
+# (or "New question" in the browser app). Edit it only if the prediction is wrong.
+#
+# Examples: projects/dunnhumby/stop_shopping/brief.yaml and projects/dunnhumby/coupon_response/brief.yaml
+
+name: my_question              # short name, used in the report title
+goal: >                        # the business idea, in plain words
+  What the business wants to decide.
+prediction: Will a customer make no purchase in the next 60 days?   # what featurelab predicts, in one sentence
+
+entity: customer_id            # the column that identifies who or what the business decides about
+
+tables:                        # every table featurelab may use, as .parquet files (paths relative to this folder)
+  transactions: {path: data/transactions.parquet, time_column: date}   # dated: features only see rows before each decision
+  customers: {path: data/customers.parquet}                            # undated: passed whole
+
+answers:                       # the answer sheet, built by make_answers.py: one row per past case
+  kind: yes_no                 # yes_no (the answer is 0/1) or number
+  target: churned              # the column holding what happened
+  case: a customer on the 1st of each month            # what one row means, in words
+  case_id: [customer_id]       # columns that, with the date, make a case unique (e.g. [customer_id, campaign])
+
+periods:                       # set automatically: learn on early cases, test features on later ones, final check on the latest
+  compare_from: 2024-01-01
+  final_test_from: 2024-06-01
+
+use_columns:                   # undated columns that never change: given to the model as they are
+  customers: [date_of_birth, signup_channel]
+hidden_columns:                # undated columns that could give the answer away: hidden from the AI and the features
+  - customers.loyalty_tier     # today's status, not the status at the decision moment
+  - customers.lifetime_spend   # a total up to today
+
+hints:                         # ideas from the business documents; the feature agent reads them
+  - lapsing customers visit less often before they stop
+
+warnings: []                   # checks that failed when the question was drafted, if any
+
+loop:
+  rounds: 6                    # up to 6 rounds; stops early after 2 rounds with no new feature
+  features_per_round: 5        # a starting guess
+
+ai: {provider: gemini}           # gemini (free), claude or openai (paid); add `model: ...` to use another model

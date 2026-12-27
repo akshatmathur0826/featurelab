@@ -1,0 +1,40 @@
+# The same dunnhumby tables as stop_shopping, a different question: only the answer sheet and brief change.
+# Written by hand, the way the framing agent would.
+name: coupon_response
+goal: >
+  Each campaign sends coupons to a list of households. Rank the targeted households
+  so the top of the list includes as many of the eventual redeemers as possible.
+prediction: Will a household targeted by a campaign redeem one of its coupons before the campaign ends?
+
+entity: household_key
+
+tables:
+  transactions: {path: ../data/transactions.parquet, time_column: date}
+  campaigns: {path: ../data/campaigns.parquet, time_column: start_date}
+  coupon_redemptions: {path: ../data/coupon_redemptions.parquet, time_column: date}
+  households: {path: ../data/households.parquet}
+  products: {path: ../data/products.parquet}
+
+answers:                       # built by make_answers.py
+  kind: yes_no
+  target: redeemed
+  case: a household targeted by a campaign, at the campaign's start date
+  case_id: [household_key, campaign]
+
+periods:
+  compare_from: 2021-04-01     # learn from campaigns whose answer is known by then; compare on Apr - Jul 2021
+  final_test_from: 2021-08-01  # final test: Aug - Oct 2021
+
+use_columns:
+  households: [classification_1, classification_2, classification_3, homeowner_desc,
+               classification_4, classification_5, kid_category_desc]
+  cases: [campaign_type]
+hidden_columns: []
+
+hints: []
+
+loop:
+  rounds: 6
+  features_per_round: 5
+
+ai: {provider: gemini, model: gemini-3.8-flash}   # or {provider: claude, model: claude-opus-5-6}
