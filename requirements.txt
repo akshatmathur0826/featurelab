@@ -1,0 +1,14 @@
+google-genai>=3.12
+anthropic>=2.20
+openai>=3.76
+pandas>=2.0
+numpy>=1.26
+scikit-learn>=1.4
+lightgbm>=4.0
+pyarrow>=14
+pyyaml>=6
+pypdf>=5
+python-docx>=1.1
+python-pptx>=1.0
+streamlit>=1.45
+pytest>=8

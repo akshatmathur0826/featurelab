@@ -1,0 +1,7 @@
+# The app's look. For a dark app: set base to "dark" and delete the secondaryBackgroundColor line.
+[theme]
+base = "light"
+primaryColor = "#187a4f"
+secondaryBackgroundColor = "#f5f8f6"
+baseRadius = "0.6rem"
+showWidgetBorder = true

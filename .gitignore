@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.DS_Store
+projects/*/data/
+projects/**/runs/
+projects/**/answers.parquet
+projects/**/*.previous.*
+*.egg-info/
