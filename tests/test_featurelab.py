@@ -179,7 +179,10 @@ def test_full_run_with_fake_ai(question):
 def test_second_question_needs_only_a_new_answer_sheet(question):
     out, results, kept, ledger = run(question("coupon_response"), rounds=1, ask=FakeAI([[("past_redemptions", PER_CASE)]]))
     assert ledger[0]["status"] in ("kept", "dropped")  # it ran: one value per case, in order
-    assert "Yes cases found in the top 10%" in (out / "report.md").read_text()
+    report = (out / "report.md").read_text()
+    picks, right = results["Random picks"]["picks"].sum(), results["With featurelab's features"]["business"].sum()
+    assert "picked the 10% most likely" in report and f"**{right} of those picks were right**" in report
+    assert f"| With featurelab's features | {right} of {picks} |" in report
 
 
 def test_number_answers(question):
@@ -202,7 +205,7 @@ def make_answers(tables):
     out, results, kept, ledger = run(project, rounds=1, ask=FakeAI([[("gap_ratio", GAP_RATIO)]]))
     assert set(results) == {"Average of past answers", "Without new features", "With featurelab's features"}
     assert results["With featurelab's features"]["business"].mean() > 0  # an average error in dollars
-    assert "Average error" in (out / "report.md").read_text()
+    assert "On average, the prediction is off by" in (out / "report.md").read_text()
 
 
 class FakeFramer:

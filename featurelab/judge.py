@@ -4,8 +4,8 @@ Each compare month is scored by a model that learned from every case whose answe
 by the start of that month. Two numbers per month:
   decision  a smooth score that drives keep/drop, higher is better:
             average precision for yes/no, minus the relative average error for numbers
-  business  what the report leads with: positives in the top k (or top x%, 10% by default),
-            or the average error in the answer's own units
+  business  what the report leads with: how many of the model's picks were right (it picks the top k,
+            or the top x%, 10% by default), or the average error in the answer's own units
 """
 
 import lightgbm as lgb
@@ -36,11 +36,11 @@ class Judge:
                 ranked = y[pred.sort_values(ascending=False, kind="stable").index]
                 top = self.measure["top_k"] if "top_k" in self.measure else max(1, round(len(p) * self.measure["top_share"]))
                 out.append({"period": period, "decision": average_precision_score(y, pred) if y.any() else np.nan,
-                            "business": ranked.head(top).sum(), "positives": y.sum()})
+                            "business": ranked.head(top).sum(), "picks": min(top, len(p)), "positives": y.sum(), "cases": len(p)})
             else:
                 error = (p["pred"].fillna(p["pred"].median()) - y).abs().mean()
                 out.append({"period": period, "decision": -error / max(y.abs().mean(), 1e-9),
-                            "business": error, "positives": np.nan})
+                            "business": error})
         return pd.DataFrame(out).set_index("period")
 
     def fit_and_score(self, X, columns, learn, test):

@@ -172,7 +172,7 @@ def check_answers(brief, answers, tables):
     learn = cases[cases["split"] == "learn"]
     checks = [(len(cases) >= 500, f"{len(cases):,} cases (at least 500 needed)")]
     if kind == "yes_no":
-        checks.append((learn[target].sum() >= 50, f"{int(learn[target].sum()):,} positives to learn from (at least 50 needed)"))
+        checks.append((learn[target].sum() >= 50, f"the answer was yes in {int(learn[target].sum()):,} of the cases to learn from (at least 50 needed)"))
     late = int((cases["known_at"] <= cases["as_of"]).sum())
     checks.append((late == 0, "every answer is measured after its case date" if not late
                    else f"{late:,} answers are known at or before their case date"))

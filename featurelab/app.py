@@ -263,7 +263,7 @@ def question(project):
     final = next((text for name, text in sections.items() if name.startswith("Result")), "")
     rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in final.splitlines() if line.startswith("|")]
     if rows:  # the final test in big numbers, one per approach
-        st.caption(f"{rows[0][1]}, on the final test")
+        st.caption(f"Final test: {rows[0][1][0].lower() + rows[0][1][1:]}")
         for column, row in zip(st.columns(len(rows) - 2), rows[2:]):
             column.metric(row[0].replace("With featurelab's", "With new"), row[1], border=True)
     names = {"Result": "Final test", "Everything": "All tried"}

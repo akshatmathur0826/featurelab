@@ -161,7 +161,7 @@ Everything else stays the same whichever is used: the same prompts, the same tes
 
 dunnhumby's "The Complete Journey" covers 2,500 households over about two years. The same tables answer two different questions.
 
-The table shows how many real yes cases the model finds in the 10% it ranks highest, on the final test. The hand-written features are a few simple ones we wrote as a tougher comparison.
+On the final test, the model picks the 10% most likely: 231 for the coupon question, 464 for the other. The table shows how many of those picks were right. The hand-written features are a few simple ones we wrote as a tougher comparison.
 
 | Question | Without new features | With hand-written features | With the AI's features |
 | --- | ---: | ---: | ---: |

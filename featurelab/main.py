@@ -209,21 +209,30 @@ def _search(brief, out, rounds, ask, log):
     return out, results, kept, ledger
 
 
-def headline(brief, results):
-    """One sentence: what the new features changed on the final test."""
-    kind, measure = brief["answers"]["kind"], brief.get("measure") or {"top_share": 0.1}
-    without, with_ = results["Without new features"]["business"], results["With featurelab's features"]["business"]
-    if kind == "number":
-        return (f"With these features the average error is **{with_.mean():,.2f}**, vs **{without.mean():,.2f}** without them "
-                "(in the answer's own units; lower is better).")
-    top = f"top {measure['top_k']} each month" if "top_k" in measure else f"top {measure['top_share']:.0%}"
-    change = (with_.sum() - without.sum()) / max(without.sum(), 1)
-    return (f"In the {top} it ranks highest, the model finds **{with_.sum():,.0f}** real yes cases with these features, "
-            f"vs **{without.sum():,.0f}** without them (**{change:+.0%}**).")
+def final_test(brief, results):
+    """The final test in plain words, then as a table: what the new features changed."""
+    without, with_ = results["Without new features"], results["With featurelab's features"]
+    if brief["answers"]["kind"] == "number":
+        lines = [f"On average, the prediction is off by **{with_['business'].mean():,.2f}** with the new features, "
+                 f"vs **{without['business'].mean():,.2f}** without them. Lower is better.", "",
+                 "| Approach | Off by, on average | As a share of the average answer |", "|---|---:|---:|"]
+        return lines + [f"| {n} | {r['business'].mean():,.2f} | {-r['decision'].mean():.1%} |" for n, r in results.items()]
+
+    measure = brief.get("measure") or {"top_share": 0.1}
+    picks, cases, happened = (int(with_[c].sum()) for c in ("picks", "cases", "positives"))
+    right, before = with_["business"].sum(), without["business"].sum()
+    how_many = f"{measure['top_k']:,} most likely each month" if "top_k" in measure else f"{measure['top_share']:.0%} most likely"
+    lines = [f"The model picked the {how_many}: {picks:,} out of {cases:,}. With the new features, **{right:,.0f} of those picks "
+             f"were right**, vs **{before:,.0f}** without them (**{(right - before) / max(before, 1):+.0%}**).", "",
+             f"*A pick is right if the answer to \"{brief['prediction']}\" turned out to be yes. "
+             f"It was yes for {happened:,} of the {cases:,}.*", "",
+             f"| Approach | Right picks | Share of the {happened:,} it found | Ranking score |", "|---|---:|---:|---:|"]
+    lines += [f"| {n} | {r['business'].sum():,.0f} of {picks:,} | {r['business'].sum() / max(happened, 1):.0%} | {r['decision'].mean():.3f} |"
+              for n, r in results.items()]
+    return lines + ["", "*Ranking score: how well it orders the whole list, not just the picks (average precision; 1 is perfect).*"]
 
 
 def write_report(out, brief, results, kept, ledger):
-    kind, measure = brief["answers"]["kind"], brief.get("measure") or {"top_share": 0.1}
     lines = [f"# featurelab: {brief['name']}", "", f"**Idea:** {brief['goal'].strip()}", "",
              f"**Predicting:** {brief['prediction']}", "", "## Best features", ""]
     if kept:
@@ -233,15 +242,7 @@ def write_report(out, brief, results, kept, ledger):
                   "taken out.*"]
     else:
         lines += ["No feature beat random noise, so the data may not hold more than the starting columns already show."]
-    lines += ["", "## Result on the final test (months never used while choosing features)", "", headline(brief, results), ""]
-    if kind == "yes_no":
-        top = f"top {measure['top_k']} per month" if "top_k" in measure else f"top {measure['top_share']:.0%}"
-        lines += [f"| Approach | Yes cases found in the {top} | Share of all yes cases | Avg precision |", "|---|---:|---:|---:|"]
-        lines += [f"| {n} | {r['business'].sum():,.0f} | {r['business'].sum() / r['positives'].sum():.0%} | {r['decision'].mean():.3f} |"
-                  for n, r in results.items()]
-    else:
-        lines += ["| Approach | Average error | Relative error |", "|---|---:|---:|"]
-        lines += [f"| {n} | {r['business'].mean():,.2f} | {-r['decision'].mean():.1%} |" for n, r in results.items()]
+    lines += ["", "## Result on the final test (months never used while choosing features)", "", *final_test(brief, results)]
     lines += ["", "## Everything tried", "", "| Round | Feature | Result | Why |", "|---:|---|---|---|"]
     lines += [f"| {r['round']} | `{r['name']}` | {r['status']} | {str(r['reason']).replace('|', '/')} |" for r in ledger]
     provider, u = brief["ai"]["provider"], agent.usage
