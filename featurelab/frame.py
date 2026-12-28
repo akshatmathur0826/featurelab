@@ -178,17 +178,20 @@ Turn the idea into one prediction:
   is known at as_of). Use many past decision moments (e.g. every month) so there are thousands of cases.
   `case_id` lists the columns that, with as_of, identify a case (usually just `{entity}`).
 - kind: yes_no (target 0/1) or number.
-- columns: for EVERY column of every table without a date, ask "would this column have had the same value at the
-  decision moment?" `use` it if yes (it never changes), `hide` it if it is today's status, a total up to today,
+- columns: for EVERY column of every table without a date, except IDs that link tables (like `{entity}`), ask "would
+  this column have had the same value at the decision moment?" `use` it if yes (it never changes), `hide` it if it is today's status, a total up to today,
   something that gives the answer away, or something that must not be used.
 - hints: ideas from the documents that could suggest features (e.g. "a failed payment is an early sign").""",
           FRAMING_SCHEMA)
 
-    use = {}
-    for c in f["columns"]:
-        if c["decision"] == "use" and c["table"] in tables and not time_columns[c["table"]] \
-                and entity in tables[c["table"]].columns and not tables[c["table"]][entity].duplicated().any():
-            use.setdefault(c["table"], []).append(c["column"])
+    use, hide = {}, []
+    for table, column, decision in dict.fromkeys((c["table"], c["column"], c["decision"]) for c in f["columns"]):
+        if table not in tables or column not in tables[table].columns or column == entity:
+            continue  # the AI made up a column, or listed the ID, which links the tables and is never a feature
+        if decision == "hide":
+            hide.append(f"{table}.{column}")
+        elif not time_columns[table] and entity in tables[table].columns and not tables[table][entity].duplicated().any():
+            use.setdefault(table, []).append(column)
     brief = {
         "name": old.get("name") or f["name"], "goal": f["goal"], "prediction": f["prediction"], "entity": entity,
         "tables": {n: {"path": os.path.relpath(p, project), **({"time_column": time_columns[n]} if time_columns[n] else {})}
@@ -197,7 +200,7 @@ Turn the idea into one prediction:
                     "case_id": list(dict.fromkeys([entity] + [c for c in f["case_id"] if c]))},
         "periods": {"compare_from": "YYYY-MM-DD", "final_test_from": "YYYY-MM-DD"},
         "use_columns": use,
-        "hidden_columns": [f"{c['table']}.{c['column']}" for c in f["columns"] if c["decision"] == "hide"],
+        "hidden_columns": hide,
         "hints": f["hints"],
         "loop": old.get("loop") or {"rounds": 6, "features_per_round": 5},
         "ai": choose(settings),

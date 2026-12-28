@@ -229,9 +229,25 @@ class FakeFramer:
             "case": "a recently active household on the 1st of a month", "case_id": ["household_key"],
             "target": "stopped", "kind": "yes_no", "make_answers_code": stop_shopping.split('"""', 2)[2].replace("60", str(self.days)),
             "columns": [{"table": "households", "column": "homeowner_desc", "decision": "use", "reason": "stable"},
-                        {"table": "households", "column": "kid_category_desc", "decision": "hide", "reason": "changes"}],
+                        {"table": "households", "column": "kid_category_desc", "decision": "hide", "reason": "changes"},
+                        # mistakes a real AI makes: the ID column, the same column twice, a column that isn't there
+                        {"table": "households", "column": "household_key", "decision": "use", "reason": "the ID"},
+                        {"table": "households", "column": "household_key", "decision": "hide", "reason": "an ID"},
+                        {"table": "households", "column": "homeowner_desc", "decision": "use", "reason": "stable"},
+                        {"table": "households", "column": "age", "decision": "use", "reason": "made up"}],
             "hints": ["lapsing households visit less often"],
         }
+
+
+def test_the_id_and_hidden_columns_are_never_features(question):
+    """A brief that lists the ID or a hidden column among the columns to use still runs, without them."""
+    def mistakes(brief):
+        brief["use_columns"]["households"].insert(0, "household_key")
+        brief["hidden_columns"] = ["households.homeowner_desc"]
+    project = question("coupon_response", mistakes)
+    assert not {"household_key", "homeowner_desc"} & set(load_brief(project)["use_columns"]["households"])
+    out, *_ = run(project, rounds=1, ask=FakeAI([[("gap_ratio", GAP_RATIO)]]))
+    assert (out / "report.md").exists()
 
 
 def test_change_a_question(question):

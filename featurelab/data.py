@@ -18,6 +18,10 @@ def load_brief(project):
     project = Path(project)
     brief = yaml.safe_load((project / "brief.yaml").read_text())
     brief["dir"] = project
+    # The ID column (it links the tables) and hidden columns are never features, even if the brief lists them.
+    never = {brief["entity"], *(brief.get("hidden_columns") or [])}
+    brief["use_columns"] = {table: [c for c in columns if c not in never and f"{table}.{c}" not in never]
+                            for table, columns in (brief.get("use_columns") or {}).items()}
     return brief
 
 
