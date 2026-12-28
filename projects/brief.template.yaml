@@ -1,11 +1,9 @@
 # brief.yaml: the settings for ONE business question.
 #
 # You don't need to write this by hand. featurelab writes it from your idea or documents:
-#   featurelab run projects/<question> "Who will stop shopping in the next 60 days?" --data <folder of tables>
+#   featurelab run projects/<question> "Which customers will leave in the next 60 days?" --data <folder of tables>
 #   featurelab run projects/<question> --docs <folder of documents> --data <folder of tables>
 # (or "New question" in the browser app). Edit it only if the prediction is wrong.
-#
-# Examples: projects/dunnhumby/stop_shopping/brief.yaml and projects/dunnhumby/coupon_response/brief.yaml
 
 name: my_question              # short name, used in the report title
 goal: >                        # the business idea, in plain words

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-from conftest import DUNNHUMBY
+from conftest import QUESTIONS
 from featurelab import agent
 from test_featurelab import GAP_RATIO, FakeAI, FakeFramer
 
@@ -22,8 +22,7 @@ def button(at, label):
 
 def test_app_from_question_to_best_features(small_dunnhumby, tmp_path, monkeypatch):
     shutil.copytree(small_dunnhumby / "data", tmp_path / "dunnhumby" / "data")
-    shutil.copytree(DUNNHUMBY / "stop_shopping", tmp_path / "dunnhumby" / "stop_shopping",
-                    ignore=shutil.ignore_patterns("runs", "answers.parquet"))
+    shutil.copytree(QUESTIONS / "stop_shopping", tmp_path / "dunnhumby" / "stop_shopping")
     monkeypatch.setenv("FEATURELAB_PROJECTS", str(tmp_path))
     monkeypatch.chdir(tmp_path)  # a typed key is saved in .env here, not in the real one
     monkeypatch.setenv("GEMINI_API_KEY", "not-used")  # the AI below is fake
@@ -32,12 +31,22 @@ def test_app_from_question_to_best_features(small_dunnhumby, tmp_path, monkeypat
 
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
-    assert "What does the business want to decide?" in [h.value for h in at.header]
+    assert "New question" in [h.value for h in at.header]
 
-    assert [t["Dates"] for t in at.dataframe[0].value.to_dict("records")].count("") == 2  # households and products
-    at.selectbox(key="data").select("Upload your data").run()
+    assert at.selectbox(key="data").value == "Upload your data"  # the example data is a choice, not the default
     button(at, "Save the data").click().run()
     assert "Add at least one" in at.error[0].value and not at.exception
+    at.selectbox(key="data").select("dunnhumby/data").run()
+    assert [t["Dates"] for t in at.dataframe[0].value.to_dict("records")].count("") == 2  # households and products
+    button(at, "Work out what to predict").click().run()
+    assert "Give the project a name" in at.error[0].value
+    # A name is typed the way people write it and becomes a folder name.
+    monkeypatch.setattr(agent, "ask", lambda system, prompt, schema, *_: FakeFramer()(system, prompt, schema))
+    at.text_area[0].set_value("Win back lapsing households. Budget: 5,000 cards, or 4,000 cards.").run()
+    at.text_input(key="question_name").set_value("Customers leaving!").run()
+    button(at, "Work out what to predict").click().run()
+    assert not at.exception and at.selectbox(key="question").value == "dunnhumby/customers_leaving"
+    monkeypatch.setattr(agent, "ask", lambda system, prompt, schema, **_: fake(system, prompt, schema))
 
     at.selectbox(key="question").select("dunnhumby/stop_shopping").run()
     assert any("make no purchase in the next 60 days" in m.value for m in at.markdown)

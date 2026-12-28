@@ -225,7 +225,7 @@ class FakeFramer:
                                      {"table": "coupon_redemptions", "column": "date"}],
                     "questions": [{"question": "households", "code": "def answer(tables):\n    return tables['transactions'].household_key.nunique()"}]}
         assert "households: 400" in prompt  # the data question ran locally and its answer was sent
-        stop_shopping = (Path(__file__).parents[1] / "projects/dunnhumby/stop_shopping/make_answers.py").read_text()
+        stop_shopping = (Path(__file__).parents[1] / "tests/questions/stop_shopping/make_answers.py").read_text()
         return {
             "name": "win_back", "goal": "Win back households before they leave.",
             "prediction": f"Will a household make no purchase in the next {self.days} days?",

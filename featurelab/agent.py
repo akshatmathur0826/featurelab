@@ -266,7 +266,7 @@ def explore(brief, model_columns, data_description, hints, ledger, case_columns,
 {_tried(ledger)}
 
 Before proposing new features, check the data. Write up to 3 questions whose answers would help you find features
-that add information, e.g. "do households who redeemed before shop differently in the weeks before a campaign?".
+that add information, e.g. "do customers become less active in the weeks before they leave?".
 `tables` holds the learning period only: dated tables up to its end, and `tables["cases"]`, one row per past case with
 the columns {', '.join(f'`{c}`' for c in case_columns)}; the answer is `{brief['answers']['target']}`.
 Each question is a complete Python function that returns a short text (a few numbers or a small table):

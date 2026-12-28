@@ -8,6 +8,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DUNNHUMBY = ROOT / "projects" / "dunnhumby"
+QUESTIONS = ROOT / "tests" / "questions"  # two questions written by hand, for the tests only
 _copies = itertools.count()
 
 
@@ -33,7 +34,7 @@ def question(small_dunnhumby):
     """A fresh copy of one dunnhumby question next to the small tables; `edit` changes its brief."""
     def copy(name, edit=None):
         folder = small_dunnhumby / f"{name}_{next(_copies)}"
-        shutil.copytree(DUNNHUMBY / name, folder, ignore=shutil.ignore_patterns("runs", "answers.parquet"))
+        shutil.copytree(QUESTIONS / name, folder)
         brief = yaml.safe_load((folder / "brief.yaml").read_text())
         if edit:
             edit(brief)

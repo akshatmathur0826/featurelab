@@ -1,5 +1,5 @@
 """Step 1, the framing agent: turns a business idea (one sentence or a folder of documents)
-into a question the data can answer, e.g. "will this household redeem a coupon?".
+into a question the data can answer, e.g. "will this customer leave?".
 
 It reads the tables, asks the data a few questions (run on this computer; only the answers
 go to the AI), then writes brief.yaml and make_answers.py. Two AI calls.
@@ -171,7 +171,7 @@ all rows) that returns a short text.""", PLAN_SCHEMA)
 The entity is `{entity}`. Date columns: {time_columns}.
 
 Turn the idea into one prediction:
-- `prediction`: one plain sentence a business person understands, e.g. "Will a household stop shopping in the next 60 days?"
+- `prediction`: one plain sentence a business person understands, e.g. "Will a customer buy nothing in the next 60 days?"
 - One case = an entity at a decision moment `as_of`; `known_at` is when its answer is known (after as_of).
 - `make_answers_code` defines `make_answers(tables)` (tables: dict of pandas DataFrames, all rows) returning a DataFrame
   with columns `{entity}`, `as_of`, `known_at`, the target, and any columns that identify or describe a case (only what

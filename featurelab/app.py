@@ -34,7 +34,7 @@ load_env()
 
 
 def title(name):
-    """dunnhumby/stop_shopping -> Stop shopping"""
+    """my_shop/customers_leaving -> Customers leaving"""
     return Path(name).name.replace("_", " ").capitalize()
 
 
@@ -104,17 +104,22 @@ with st.sidebar:
                     "feature code. Never whole tables. For company data, get the company's approval first.")
 
 
+def name_box(label, key):
+    """A name typed by a person, as a folder name: "Customers leaving" -> customers_leaving"""
+    return re.sub(r"\W+", "_", st.text_input(label, key=key)).strip("_").lower()
+
+
 # ---------- your own data ----------
 def upload_data():
-    files = st.file_uploader("Tables", accept_multiple_files=True, type=["csv", "parquet"],
+    files = st.file_uploader("Data tables, one file per table", accept_multiple_files=True, type=["csv", "parquet"],
                              help="The files stay on this computer.")
-    name = st.text_input("Name", placeholder="my_shop", key="data_name")
+    name = name_box("Name this data", "data_name")
     if st.button("Save the data", type="primary"):
         folder = PROJECTS / name / "data"
         if not files:
             return st.error("Add at least one CSV or Parquet file.")
-        if not re.fullmatch(r"\w+", name or ""):
-            return st.error("Give the data a name: letters, numbers and _ only.")
+        if not name:
+            return st.error("Give the data a name.")
         if folder.exists():
             return st.error(f"There is already data called {name}: pick another name.")
         try:
@@ -128,11 +133,11 @@ def upload_data():
 
 # ---------- a new question ----------
 def new_question():
-    st.header("What does the business want to decide?")
+    st.header("New question")
     datasets = sorted(str(p.relative_to(PROJECTS)) for p in PROJECTS.glob("*/data") if any(p.glob("*.parquet")))
     if "next_data" in st.session_state:  # just uploaded: select it
         st.session_state["data"] = st.session_state.pop("next_data")
-    data = st.selectbox("Data", datasets + [UPLOAD], key="data",
+    data = st.selectbox("Data", [UPLOAD] + datasets, key="data",
                         format_func=lambda d: d if d == UPLOAD else title(Path(d).parent))
     if data == UPLOAD:
         return upload_data()
@@ -143,16 +148,16 @@ def new_question():
         st.info(note)
     if not any(t["Dates"] for t in tables):
         st.warning("No dates found. At least one table needs them, such as the date of each purchase.")
-    idea = st.text_area("Business idea",
-                        placeholder="Marketing can send a win-back offer to 150 households a month. Who will stop shopping?")
-    uploads = st.file_uploader("Documents (optional)", accept_multiple_files=True,
-                               type=sorted(t[1:] for t in DOCUMENT_TYPES))
-    name = st.text_input("Name", placeholder="win_back", key="question_name")
+    idea = st.text_area("What does the business want to decide?",
+                        placeholder="Example: we can call 200 customers a month. Which ones are about to leave?")
+    uploads = st.file_uploader("Documents that explain the idea, such as a brief, email or slides (optional)",
+                               accept_multiple_files=True, type=sorted(t[1:] for t in DOCUMENT_TYPES))
+    name = name_box("Project name", "question_name")
 
     if st.button("Work out what to predict", type="primary"):
         project = PROJECTS / Path(data).parent / name
-        if not re.fullmatch(r"\w+", name or ""):
-            return st.error("Give it a short name: letters, numbers and _ only.")
+        if not name:
+            return st.error("Give the project a name.")
         if project.exists():
             return st.error(f"projects/{project.relative_to(PROJECTS)} already exists: pick another name.")
         if not (idea.strip() or uploads):

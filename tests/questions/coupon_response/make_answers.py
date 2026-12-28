@@ -1,7 +1,5 @@
 """Builds the answer sheet: for each campaign, which targeted households redeem one of its coupons?"""
 
-import pandas as pd
-
 
 def make_answers(tables):
     targeted = tables["campaigns"].rename(columns={"start_date": "as_of", "end_date": "known_at"})

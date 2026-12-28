@@ -4,8 +4,7 @@ __pycache__/
 .env
 .pytest_cache/
 .DS_Store
-projects/*/data/
-projects/**/runs/
-projects/**/answers.parquet
-projects/**/*.previous.*
+# your data, questions and results stay on your computer
+projects/*
+!projects/brief.template.yaml
 *.egg-info/

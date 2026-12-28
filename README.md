@@ -2,7 +2,7 @@
 
 Give it a business idea and the data; it finds the best features.
 
-- **An AI agent works out what to predict** from your idea (a sentence or documents), e.g. "Will a household stop shopping in the next 60 days?"
+- **An AI agent works out what to predict** from your idea (a sentence or documents), e.g. "Will a customer buy nothing in the next 60 days?"
 - **An AI agent invents the features.** Each round it looks at the data, writes features as pandas code, fixes any that crash, and learns from what worked.
 - **Fixed code judges them.** Each feature is tested on later months and kept only if it beats random noise; a second AI checks the kept ones for leaks.
 
@@ -21,18 +21,27 @@ featurelab was built and tested on [dunnhumby's "The Complete Journey"](https://
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-# download "The Complete Journey" from https://www.dunnhumby.com/source-files/ and unzip the CSVs into projects/dunnhumby/data/raw/
-python scripts/prepare_dunnhumby.py     # turns the CSVs into the tables featurelab reads
 featurelab ui
 ```
 
-It opens with two ready-made questions: who will stop shopping in the next 60 days, and who will redeem a campaign's coupons. In the sidebar, pick the AI and paste its key once (Gemini's is free: https://aistudio.google.com/apikey; it is saved in `.env` on your computer, which git ignores), pick a question and click **Yes, find the best features**. Or pick **New question**, describe the idea, and it works out what to predict first. If it got the question wrong, click **No, change it** and say what to change ("use 30 days, not 60").
+To try it with the dunnhumby data, download it from the link above and unzip its CSVs into `projects/dunnhumby/data/raw/` (create the folder), then run this before opening the app:
+
+```bash
+python scripts/prepare_dunnhumby.py     # turns the CSVs into the tables featurelab reads
+```
+
+In the app:
+
+1. **Pick the AI** in the sidebar and paste its key once. Gemini's is free: https://aistudio.google.com/apikey. It is saved in `.env` on your computer, which git ignores.
+2. **Choose the data:** "Dunnhumby" once you have prepared it, or upload your own tables.
+3. **Say what the business wants to decide**, e.g. "We can call 200 customers a month. Which ones are about to leave?", and click **Work out what to predict**.
+4. **Check the question.** If it is wrong, click **No, change it** and say what to change ("use 30 days, not 60"). If it is right, click **Yes, find the best features**.
 
 ![A question in the browser app](docs/ui.jpg)
 
 ## Your own data
 
-In the app, choose **New question**, then **Upload your data**: one CSV or Parquet file per table (purchases, customers, products...). featurelab saves them in `projects/<name>/data/` on your computer and shows which columns it read as dates. You can also put `.parquet` files in that folder yourself.
+In the app, choose **New question** and add your tables under **Upload your data**: one CSV or Parquet file per table (purchases, customers, products...). featurelab saves them in `projects/<name>/data/` on your computer and shows which columns it read as dates. You can also put `.parquet` files in that folder yourself.
 
 - **Dates are needed.** At least one table must say when things happened, over several months: featurelab learns from the past and tests on later months. Tables that only describe something (customers, products) don't need one.
 - **Tables need a shared ID**, such as a customer number.
@@ -47,14 +56,14 @@ cp .env.example .env     # then paste the key of the AI you use; Gemini's is fre
 ```
 
 ```bash
-featurelab run projects/dunnhumby/win_back "Who will stop shopping in the next 60 days?" --data projects/dunnhumby/data
-featurelab run projects/dunnhumby/gift_cards --docs brief/ --data projects/dunnhumby/data   # Word, PDF, PowerPoint, Markdown, text or emails
-featurelab run projects/dunnhumby/stop_shopping     # a project that already exists: search again
-featurelab run projects/dunnhumby/stop_shopping --provider openai   # the same with another AI (gemini, claude or openai)
+featurelab run projects/my_shop/leaving "Which customers will leave in the next 60 days?" --data projects/my_shop/data
+featurelab run projects/my_shop/gift_cards --docs brief/ --data projects/my_shop/data   # Word, PDF, PowerPoint, Markdown, text or emails
+featurelab run projects/my_shop/leaving     # a project that already exists: search again
+featurelab run projects/my_shop/leaving --provider openai   # the same with another AI (gemini, claude or openai)
 ```
 
 A new project shows what it will predict and asks before searching (`--yes` skips the question).
-From a notebook: `from featurelab.main import run; run("projects/dunnhumby/stop_shopping", rounds=3)`.
+From a notebook: `from featurelab.main import run; run("projects/my_shop/leaving", rounds=3)`.
 
 Tests (offline, with a fake AI, on 400 dunnhumby households): `pytest`. They skip until the dunnhumby data is prepared.
 
@@ -64,9 +73,9 @@ Tests (offline, with a fake AI, on 400 dunnhumby households): `pytest`. They ski
 |---|---|---|
 | `brief.yaml` | the AI (to correct it, use **No, change it** or edit it) | the idea, what to predict, the tables, which columns to use or hide; every field is explained in [`projects/brief.template.yaml`](projects/brief.template.yaml) |
 | `make_answers.py` | the AI (edit if needed) | builds the answer sheet: one row per past case with the entity, the decision date, and what happened |
-| `answers.parquet`, `runs/` | featurelab | the answer sheet and the results (gitignored) |
+| `answers.parquet`, `runs/` | featurelab | the answer sheet and the results |
 
-Answers can be yes/no or a number.
+Answers can be yes/no or a number. Git ignores everything you add to `projects/`, so your data, questions and results stay on your computer.
 
 ## The code (about 1,600 lines)
 
