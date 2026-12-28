@@ -8,7 +8,7 @@ Give it a business idea and the data; it finds the best features.
 
 It runs on Google Gemini's free tier by default. Claude and OpenAI (both paid) are a choice in the app.
 
-You get, in `<project>/runs/<time>/`:
+After each search you get three files, which you can download in the app:
 
 - `report.md`: the best features ranked, what each one measures and how much it helps, and the result on a final test nobody tuned against
 - `features.py`: the best features as plain functions
@@ -73,11 +73,12 @@ Tests (offline, with a fake AI, on 400 dunnhumby households): `pytest`. They ski
 |---|---|---|
 | `brief.yaml` | the AI (to correct it, use **No, change it** or edit it) | the idea, what to predict, the tables, which columns to use or hide; every field is explained in [`projects/brief.template.yaml`](projects/brief.template.yaml) |
 | `make_answers.py` | the AI (edit if needed) | builds the answer sheet: one row per past case with the entity, the decision date, and what happened |
-| `answers.parquet`, `runs/` | featurelab | the answer sheet and the results |
+| `answers.parquet` | featurelab | the answer sheet |
+| `runs/` | featurelab | the results: one folder per search, named after its start time, e.g. `runs/20261228-144231/` |
 
 Answers can be yes/no or a number. Git ignores everything you add to `projects/`, so your data, questions and results stay on your computer.
 
-## The code (about 1,600 lines)
+## The code
 
 | File | What it does |
 |---|---|
